@@ -1,0 +1,9 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  journal_entry: MyText
+  user: one
+
+two:
+  journal_entry: MyText
+  user: two
