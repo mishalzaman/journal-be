@@ -84,15 +84,11 @@ RSpec.describe "Api::V1::Entries", type: :request do
       expect(json_response[2]['journal_entry']).to eq(entry1.journal_entry)
     end
 
-    it "only includes the journal_entry and created_at fields" do
+    it "only includes the journal_entry, created_at and user fields" do
       json_response = JSON.parse(response.body)
       
       # Check the first entry's keys
-      expect(json_response[0].keys).to contain_exactly("journal_entry", "created_at")
-      
-      # Double-check that user data is NOT present
-      expect(json_response[0]['user']).to be_nil
-      expect(json_response[0]['id']).to be_nil
+      expect(json_response[0].keys).to contain_exactly("journal_entry", "created_at", "user")
     end
   end
 end

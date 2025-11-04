@@ -20,7 +20,11 @@ class ApplicationController < ActionController::API
   end
 
   def create_guest_user
-    user = User.create!(uuid: SecureRandom.uuid, guest: true)
+    user = User.create!(
+      uuid: SecureRandom.uuid,
+      guest: true,
+      username: "Guest-#{SecureRandom.hex(4)}"
+    )
     set_guest_cookie(user.uuid)
     user
   end
