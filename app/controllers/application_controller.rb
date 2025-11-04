@@ -1,31 +1,37 @@
 class ApplicationController < ActionController::API
   include ActionController::Cookies
-
-  # Run this method before any other controller action
-  before_action :set_current_user
+  
+  before_action :ensure_current_user
 
   private
 
-  def set_current_user
-    # 1. Check for a guest user UUID in the signed, httpOnly cookie
-    if cookies.signed[:guest_user_uuid]
-      @current_user = User.find_by(uuid: cookies.signed[:guest_user_uuid])
-    end
+  def ensure_current_user
+    @current_user = find_or_create_guest_user
+  rescue StandardError => e
+    Rails.logger.error("Guest user error: #{e.message}")
+    render json: { error: "Session error" }, status: :internal_server_error
+  end
 
-    # 2. If no cookie or user isn't found, create a new guest user
-    unless @current_user
-      # Create a new guest user with a unique UUID
-      @current_user = User.create!(
-        uuid: SecureRandom.uuid,
-        guest: true
-      )
-      
-      # 3. Store their new UUID in the cookie
-      cookies.signed[:guest_user_uuid] = {
-        value: @current_user.uuid,
-        httponly: true, # This is the key requirement [cite: 16]
-        expires: 1.year.from_now # Give it a long life
-      }
-    end
+  def find_or_create_guest_user
+    uuid = cookies.signed[:guest_uuid]
+    user = User.find_by(uuid: uuid) if uuid
+    
+    user || create_guest_user
+  end
+
+  def create_guest_user
+    user = User.create!(uuid: SecureRandom.uuid, guest: true)
+    set_guest_cookie(user.uuid)
+    user
+  end
+
+  def set_guest_cookie(uuid)
+    cookies.signed[:guest_uuid] = {
+      value: uuid,
+      httponly: true,
+      # secure: Rails.env.production?,
+      same_site: :lax,
+      expires: 1.year.from_now
+    }
   end
 end

@@ -7,4 +7,11 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  namespace :api do
+    namespace :v1 do
+      # This creates: POST /api/v1/entries
+      resources :entries, only: [:create]
+    end
+  end
 end
