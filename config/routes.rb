@@ -10,8 +10,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      # This creates: POST /api/v1/entries
-      resources :entries, only: [:create]
+      resources :entries, only: [:create, :index]
     end
   end
 end

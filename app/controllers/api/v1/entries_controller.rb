@@ -1,5 +1,17 @@
 class Api::V1::EntriesController < ApplicationController
 
+  # GET /api/v1/entries
+  def index
+    @entries = Entry.order(created_at: :desc) # No need for .includes(:user) now
+
+    render json: @entries.map { |entry|
+      {
+        journal_entry: entry.journal_entry,
+        created_at: entry.created_at
+      }
+    }
+  end
+
   # POST /api/v1/entries
   def create
     # @current_user is provided by the ApplicationController

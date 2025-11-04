@@ -56,6 +56,43 @@ RSpec.describe "Api::V1::Entries", type: :request do
         expect(json_response['error']).to eq("Session error")
       end
     end
+  end
 
+  describe "GET /api/v1/entries" do
+    let!(:user1) { User.create!(uuid: SecureRandom.uuid, guest: true) }
+    let!(:user2) { User.create!(uuid: SecureRandom.uuid, guest: true) }
+
+    let!(:entry1) { user1.entries.create!(journal_entry: "First post", created_at: 1.day.ago) }
+    let!(:entry2) { user2.entries.create!(journal_entry: "Second post", created_at: 1.hour.ago) }
+    let!(:entry3) { user1.entries.create!(journal_entry: "Third post", created_at: 1.minute.ago) }
+
+    before do
+      get "/api/v1/entries"
+    end
+
+    it "returns a successful response" do
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "returns all entries, sorted by creation time (descending)" do
+      json_response = JSON.parse(response.body)
+      
+      expect(json_response.length).to eq(3)
+      
+      # Check the content of the first and last entry
+      expect(json_response[0]['journal_entry']).to eq(entry3.journal_entry)
+      expect(json_response[2]['journal_entry']).to eq(entry1.journal_entry)
+    end
+
+    it "only includes the journal_entry and created_at fields" do
+      json_response = JSON.parse(response.body)
+      
+      # Check the first entry's keys
+      expect(json_response[0].keys).to contain_exactly("journal_entry", "created_at")
+      
+      # Double-check that user data is NOT present
+      expect(json_response[0]['user']).to be_nil
+      expect(json_response[0]['id']).to be_nil
+    end
   end
 end
