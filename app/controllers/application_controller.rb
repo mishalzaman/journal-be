@@ -14,9 +14,6 @@ class ApplicationController < ActionController::API
 
   def find_or_create_guest_user
     uuid = cookies.signed[:guest_uuid]
-    puts "======================================"
-    puts "guest_uuid: #{cookies.signed[:guest_uuid]}"
-    puts "======================================"
     user = User.find_by(uuid: uuid) if uuid
     
     user || create_guest_user
