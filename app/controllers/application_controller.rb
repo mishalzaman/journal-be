@@ -14,6 +14,9 @@ class ApplicationController < ActionController::API
 
   def find_or_create_guest_user
     uuid = cookies.signed[:guest_uuid]
+    puts "======================================"
+    puts "guest_uuid: #{cookies.signed[:guest_uuid]}"
+    puts "======================================"
     user = User.find_by(uuid: uuid) if uuid
     
     user || create_guest_user
@@ -33,8 +36,8 @@ class ApplicationController < ActionController::API
     cookies.signed[:guest_uuid] = {
       value: uuid,
       httponly: true,
-      # secure: Rails.env.production?,
-      same_site: :lax,
+      secure: Rails.env.production?,
+      same_site: Rails.env.production? ? :none : :lax,
       expires: 1.year.from_now
     }
   end

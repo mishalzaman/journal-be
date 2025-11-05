@@ -5,17 +5,10 @@ class Api::V1::UsersController < ApplicationController
     user = User.find_by!(uuid: params[:uuid])
     entries = user.entries.order(created_at: :desc)
 
-    #
-    # --- THIS IS THE FIX ---
-    #
-    # Render a single JSON object that contains BOTH
-    # the user info and their nested entries.
-    #
     render json: {
       user: {
         uuid: user.uuid,
         username: user.username
-        # Add any other user fields you want
       },
       entries: entries.map { |entry|
         {
@@ -26,7 +19,6 @@ class Api::V1::UsersController < ApplicationController
       }
     }
 
-  # Handle case where UUID is not found
   rescue ActiveRecord::RecordNotFound
     render json: { error: "User not found" }, status: :not_found
   end
