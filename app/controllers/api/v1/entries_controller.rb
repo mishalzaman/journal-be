@@ -17,7 +17,6 @@ class Api::V1::EntriesController < ApplicationController
       end
     end
 
-    # 3. Filter by end_date (inclusive)
     if params[:end_date].present?
       begin
         end_date = Date.parse(params[:end_date]).end_of_day

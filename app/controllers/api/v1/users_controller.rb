@@ -12,7 +12,7 @@ class Api::V1::UsersController < ApplicationController
       },
       entries: entries.map { |entry|
         {
-          id: entry.id, # React needs a 'key', so send the id
+          id: entry.id,
           journal_entry: entry.journal_entry,
           created_at: entry.created_at
         }
