@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe "Api::V1::Users", type: :request do
-  describe "GET /api/v1/users/:id" do
+  describe "GET /api/v1/users/:uuid" do
     
     context "when the user exists" do
       let!(:user1) { User.create!(uuid: SecureRandom.uuid, guest: true, username: "Guest1") }
@@ -21,20 +21,36 @@ RSpec.describe "Api::V1::Users", type: :request do
         expect(response).to have_http_status(:ok)
       end
 
-      it "returns only the entries for that user, sorted by creation time (desc)" do
+      it "returns the correct user's data" do
         json_response = JSON.parse(response.body)
+        user_data = json_response['user']
 
-        # Should only have user1's 2 entries, not user2's
-        expect(json_response.length).to eq(2)
-
-        # Check for correct sorting (newest first)
-        expect(json_response[0]['journal_entry']).to eq(entry2_user1.journal_entry)
-        expect(json_response[1]['journal_entry']).to eq(entry1_user1.journal_entry)
+        expect(user_data['uuid']).to eq(user1.uuid)
+        expect(user_data['username']).to eq(user1.username)
       end
 
-      it "returns the lean JSON format (journal_entry and created_at)" do
+      it "returns only the entries for that user, sorted by creation time (desc)" do
         json_response = JSON.parse(response.body)
-        expect(json_response[0].keys).to contain_exactly("journal_entry", "created_at")
+        entries_data = json_response['entries']
+
+        # Should only have user1's 2 entries, not user2's
+        expect(entries_data.length).to eq(2)
+
+        # Check for correct sorting (newest first)
+        expect(entries_data[0]['journal_entry']).to eq(entry2_user1.journal_entry)
+        expect(entries_data[1]['journal_entry']).to eq(entry1_user1.journal_entry)
+      end
+
+      it "returns the correct JSON format for entries" do
+        json_response = JSON.parse(response.body)
+        first_entry = json_response['entries'][0]
+
+        # Check the keys for the entry
+        expect(first_entry.keys).to contain_exactly("id", "journal_entry", "created_at")
+        
+        # Check the values of the first (newest) entry
+        expect(first_entry['id']).to eq(entry2_user1.id)
+        expect(first_entry['journal_entry']).to eq(entry2_user1.journal_entry)
       end
     end
 
